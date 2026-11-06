@@ -20,10 +20,10 @@ class ProductFactory extends Factory
     {
         return [
             'category_id' => Category::factory()->create(),
-            'name' => $this->faker->word(),
-            'description' => $this->faker->sentence(),
-            'price' => $this->faker->randomFloat(2, 1, 100), 
-            'stock' => $this->faker->numberBetween(0, 100),
+            'name' => fake()->word(),
+            'description' => fake()->sentence(),
+            'price' => fake()->randomFloat(2, 1, 100), 
+            'stock' => fake()->numberBetween(0, 100),
         ];
     }
 }
