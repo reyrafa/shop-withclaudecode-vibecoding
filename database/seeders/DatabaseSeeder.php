@@ -3,11 +3,11 @@
 namespace Database\Seeders;
 
 use App\Models\Category;
+use App\Models\Order;
+use App\Models\OrderItem;
 use App\Models\Product;
 use App\Models\User;
-use Database\Factories\ProductFactory;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
@@ -19,12 +19,25 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // User::factory(10)->create();
         Category::factory(5)->has(Product::factory(5))->create();
-        // User::factory()->create([
-        
-        //     'name' => 'Test User',
-        //     'email' => 'test@example.com',
-        // ]);
+
+        $customer = User::factory()->create();
+        $products = Product::all();
+
+        foreach (range(1, 3) as $ignored) {
+            $order = Order::factory()->for($customer)->create();
+
+            $products->random(3)->each(function (Product $product) use ($order): void {
+                OrderItem::factory()->for($order)->for($product)->create([
+                    'product_name' => $product->name,
+                    'unit_price' => $product->price,
+                    'quantity' => 2,
+                    'line_total' => $product->price * 2,
+                ]);
+            });
+
+            $subtotal = $order->items()->sum('line_total');
+            $order->update(['subtotal' => $subtotal, 'total' => $subtotal]);
+        }
     }
 }
