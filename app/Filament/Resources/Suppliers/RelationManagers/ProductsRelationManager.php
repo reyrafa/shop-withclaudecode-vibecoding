@@ -1,0 +1,26 @@
+<?php
+
+namespace App\Filament\Resources\Suppliers\RelationManagers;
+
+use App\Filament\Resources\Products\ProductResource;
+use Filament\Actions\CreateAction;
+use Filament\Resources\RelationManagers\RelationManager;
+use Filament\Tables\Table;
+
+class ProductsRelationManager extends RelationManager
+{
+    protected static string $relationship = 'products';
+
+    protected static ?string $relatedResource = ProductResource::class;
+
+    public function table(Table $table): Table
+    {
+        return $table
+            ->headerActions([
+                CreateAction::make()
+                    ->url(fn (): string => ProductResource::getUrl('create', [
+                        'supplier_id' => $this->getOwnerRecord()->getKey(),
+                    ])),
+            ]);
+    }
+}

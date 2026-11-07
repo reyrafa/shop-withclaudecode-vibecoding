@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Products\Schemas;
 
 use App\Models\Category;
+use App\Models\Supplier;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
@@ -35,6 +36,19 @@ class ProductForm
                     ->disabled(fn (Component $livewire): bool => $livewire instanceof RelationManager
                         && $livewire->getOwnerRecord() instanceof Category)
                     ->dehydrated(),
+                Select::make('supplier_id')
+                    ->relationship('supplier', 'name')
+                    ->searchable()
+                    ->preload()
+                    ->default(function (Component $livewire): ?int {
+                        if ($livewire instanceof RelationManager && $livewire->getOwnerRecord() instanceof Supplier) {
+                            return $livewire->getOwnerRecord()->getKey();
+                        }
+
+                        $supplierId = request()->integer('supplier_id');
+
+                        return $supplierId > 0 && Supplier::whereKey($supplierId)->exists() ? $supplierId : null;
+                    }),
                 TextInput::make('name')
                     ->required()
                     ->maxLength(255),

@@ -6,6 +6,7 @@ use App\Models\Coupon;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Product;
+use App\Models\Supplier;
 use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
@@ -29,6 +30,8 @@ class DatabaseSeeder extends Seeder
         $this->call(ProductSeeder::class);
 
         Coupon::factory(20)->create();
+
+        Supplier::factory(10)->create();
 
         $customer = User::factory()->create();
         $products = Product::all();

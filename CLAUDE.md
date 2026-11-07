@@ -19,6 +19,7 @@
 - Edit migrations that already ran
 - Touch Fortify/auth files unless asked
 - Add packages without asking
+- refresh database in test; use in-memory SQLite instead
 
 ## Commands
 - Dev: composer run dev

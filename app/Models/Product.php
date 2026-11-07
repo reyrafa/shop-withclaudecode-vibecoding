@@ -13,7 +13,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\Storage;
 
-#[Fillable(['category_id', 'name', 'description', 'price', 'stock', 'image', 'is_available'])]
+#[Fillable(['category_id', 'supplier_id', 'name', 'description', 'price', 'stock', 'image', 'is_available'])]
 class Product extends Model
 {
     use HasFactory;
@@ -43,6 +43,16 @@ class Product extends Model
     public function category(): BelongsTo
     {
         return $this->belongsTo(Category::class);
+    }
+
+    /**
+     * get the supplier of the product
+     *
+     * @return BelongsTo<Supplier, $this>
+     */
+    public function supplier(): BelongsTo
+    {
+        return $this->belongsTo(Supplier::class);
     }
 
     /**

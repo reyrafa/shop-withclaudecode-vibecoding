@@ -33,6 +33,11 @@ class ProductsTable
                     ->relationship('category', 'name')
                     ->searchable()
                     ->preload(),
+                SelectFilter::make('supplier_id')
+                    ->label('Supplier')
+                    ->relationship('supplier', 'name')
+                    ->searchable()
+                    ->preload(),
                 Filter::make('low_stock')
                     ->label('Low stock')
                     ->query(fn (Builder $query): Builder => $query->where('stock', '<', 10)),
