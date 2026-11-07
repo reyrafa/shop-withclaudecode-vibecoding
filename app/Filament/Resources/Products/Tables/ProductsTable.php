@@ -8,8 +8,9 @@ use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Actions\ViewAction;
-use Filament\Support\Colors\Color;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\Filter;
+use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
@@ -21,31 +22,28 @@ class ProductsTable
         return $table
             ->columns([
                 TextColumn::make('name')->searchable(),
-                TextColumn::make('price')->formatStateUsing(fn($state) => '₱' . number_format($state, 2))->sortable(),
-                TextColumn::make('stock')->sortable()->color(fn($state) => $state > 0 ? 'success' : 'danger'),
-                TextColumn::make('category.name')->badge()
-                    ->color(fn(string $state) => [
-                        Color::Blue,
-                        Color::Green,
-                        Color::Amber,
-                        Color::Rose,
-                        Color::Purple,
-                        Color::Cyan,
-                        Color::Orange,
-                        Color::Teal,
-                    ][crc32($state) % 8]),
+                TextColumn::make('price')->formatStateUsing(fn ($state) => '₱'.number_format($state, 2))->sortable(),
+                TextColumn::make('stock')->sortable()->color(fn ($state) => $state > 0 ? 'success' : 'danger'),
                 TextColumn::make('created_at'),
                 TextColumn::make('updated_at'),
             ])
             ->filters([
+                SelectFilter::make('category_id')
+                    ->label('Category')
+                    ->relationship('category', 'name')
+                    ->searchable()
+                    ->preload(),
+                Filter::make('low_stock')
+                    ->label('Low stock')
+                    ->query(fn (Builder $query): Builder => $query->where('stock', '<', 10)),
                 TernaryFilter::make('in_stock')
                     ->label('Stock')
                     ->trueLabel('In Stock')
                     ->falseLabel('Out Of Stock')
                     ->queries(
-                        true: fn(Builder $query) => $query->where('stock', '>', 0),
-                        false: fn(Builder $query) => $query->where('stock', '<=', 0),
-                        blank: fn(Builder $query) => $query,
+                        true: fn (Builder $query) => $query->where('stock', '>', 0),
+                        false: fn (Builder $query) => $query->where('stock', '<=', 0),
+                        blank: fn (Builder $query) => $query,
                     ),
             ])
             ->recordActions([

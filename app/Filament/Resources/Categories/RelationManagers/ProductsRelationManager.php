@@ -17,7 +17,10 @@ class ProductsRelationManager extends RelationManager
     {
         return $table
             ->headerActions([
-                CreateAction::make(),
+                CreateAction::make()
+                    ->url(fn (): string => ProductResource::getUrl('create', [
+                        'category_id' => $this->getOwnerRecord()->getKey(),
+                    ])),
             ]);
     }
 }

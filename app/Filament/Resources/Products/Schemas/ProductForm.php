@@ -2,7 +2,15 @@
 
 namespace App\Filament\Resources\Products\Schemas;
 
+use App\Models\Category;
+use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
+use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Schemas\Schema;
+use Livewire\Component;
 
 class ProductForm
 {
@@ -10,7 +18,48 @@ class ProductForm
     {
         return $schema
             ->components([
-                
+                Select::make('category_id')
+                    ->relationship('category', 'name')
+                    ->searchable()
+                    ->preload()
+                    ->required()
+                    ->default(function (Component $livewire): ?int {
+                        if ($livewire instanceof RelationManager && $livewire->getOwnerRecord() instanceof Category) {
+                            return $livewire->getOwnerRecord()->getKey();
+                        }
+
+                        $categoryId = request()->integer('category_id');
+
+                        return $categoryId > 0 && Category::whereKey($categoryId)->exists() ? $categoryId : null;
+                    })
+                    ->disabled(fn (Component $livewire): bool => $livewire instanceof RelationManager
+                        && $livewire->getOwnerRecord() instanceof Category)
+                    ->dehydrated(),
+                TextInput::make('name')
+                    ->required()
+                    ->maxLength(255),
+                TextInput::make('price')
+                    ->required()
+                    ->numeric()
+                    ->minValue(0)
+                    ->maxValue(99999999.99)
+                    ->prefix('₱'),
+                TextInput::make('stock')
+                    ->required()
+                    ->integer()
+                    ->minValue(0)
+                    ->default(0),
+                Textarea::make('description')
+                    ->maxLength(2000)
+                    ->columnSpanFull(),
+                FileUpload::make('image')
+                    ->image()
+                    ->disk('public')
+                    ->directory('products')
+                    ->maxSize(2048)
+                    ->columnSpanFull(),
+                Toggle::make('is_available')
+                    ->default(true),
             ]);
     }
 }
