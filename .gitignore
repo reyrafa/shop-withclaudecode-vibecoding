@@ -27,7 +27,7 @@ yarn-error.log
 /.zed
 /.agents
 /.amp
-/.claude
+# /.claude
 /.codex
 /.cursor
 /.factory

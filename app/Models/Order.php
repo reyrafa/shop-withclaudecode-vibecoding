@@ -49,6 +49,16 @@ class Order extends Model
     }
 
     /**
+     * Get the shipments of the order.
+     *
+     * @return HasMany<Shipment, Order>
+     */
+    public function shipments(): HasMany
+    {
+        return $this->hasMany(Shipment::class);
+    }
+
+    /**
      * Get the line items of the order.
      *
      * @return HasMany<OrderItem, Order>

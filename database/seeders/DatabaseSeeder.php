@@ -6,6 +6,7 @@ use App\Models\Coupon;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Product;
+use App\Models\Shipment;
 use App\Models\Supplier;
 use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
@@ -51,5 +52,11 @@ class DatabaseSeeder extends Seeder
             $subtotal = $order->items()->sum('line_total');
             $order->update(['subtotal' => $subtotal, 'total' => $subtotal]);
         }
+
+        $orders = Order::all();
+
+        Shipment::factory(15)
+            ->state(fn () => ['order_id' => $orders->random()->id])
+            ->create();
     }
 }

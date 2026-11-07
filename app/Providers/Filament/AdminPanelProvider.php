@@ -19,6 +19,7 @@ use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\StartSession;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
+use Leandrocfe\FilamentApexCharts\FilamentApexChartsPlugin;
 
 class AdminPanelProvider extends PanelProvider
 {
@@ -33,12 +34,15 @@ class AdminPanelProvider extends PanelProvider
             ->emailChangeVerification()
             ->multiFactorAuthentication([
                 AppAuthentication::make(),
-                AppAuthentication::make()->recoverable()
+                AppAuthentication::make()->recoverable(),
             ])
             ->sidebarCollapsibleOnDesktop()
             ->profile(isSimple: false)
             ->colors([
                 'primary' => Color::Green,
+            ])
+            ->plugins([
+                FilamentApexChartsPlugin::make(),
             ])
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')
