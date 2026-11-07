@@ -4,6 +4,7 @@ use App\Enums\OrderStatus;
 use App\Filament\Resources\Orders\Pages\CreateOrder;
 use App\Filament\Resources\Orders\Pages\EditOrder;
 use App\Filament\Resources\Orders\Pages\ListOrders;
+use App\Filament\Resources\Orders\Widgets\OrderStatusStats;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Product;
@@ -101,4 +102,23 @@ test('the orders table can be filtered by status', function () {
         ->filterTable('status', OrderStatus::Paid->value)
         ->assertCanSeeTableRecords([$paid])
         ->assertCanNotSeeTableRecords([$pending]);
+});
+
+test('the orders list shows a stat for every order status', function () {
+    Order::factory()->count(2)->create(['status' => OrderStatus::Paid]);
+    Order::factory()->create(['status' => OrderStatus::Cancelled]);
+
+    Livewire::test(ListOrders::class)->assertSuccessful();
+
+    $stats = Livewire::test(OrderStatusStats::class)->instance();
+    $values = collect((fn () => $this->getStats())->call($stats))
+        ->mapWithKeys(fn ($stat) => [(string) $stat->getLabel() => $stat->getValue()]);
+
+    expect($values->all())->toBe([
+        'Pending' => 0,
+        'Paid' => 2,
+        'Shipped' => 0,
+        'Delivered' => 0,
+        'Cancelled' => 1,
+    ]);
 });

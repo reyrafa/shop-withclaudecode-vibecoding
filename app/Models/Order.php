@@ -11,9 +11,11 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 #[Fillable([
     'user_id',
+    'coupon_id',
     'order_number',
     'status',
     'subtotal',
+    'discount',
     'total',
     'shipping_name',
     'shipping_address',
@@ -33,6 +35,7 @@ class Order extends Model
         return [
             'status' => OrderStatus::class,
             'subtotal' => 'decimal:2',
+            'discount' => 'decimal:2',
             'total' => 'decimal:2',
             'placed_at' => 'datetime',
         ];
@@ -46,6 +49,16 @@ class Order extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    /**
+     * Get the coupon applied to the order.
+     *
+     * @return BelongsTo<Coupon, Order>
+     */
+    public function coupon(): BelongsTo
+    {
+        return $this->belongsTo(Coupon::class);
     }
 
     /**
@@ -69,15 +82,27 @@ class Order extends Model
     }
 
     /**
-     * Recalculate the subtotal and total from the order's line items.
+     * Recalculate the subtotal, discount and total from the order's line items and coupon.
      */
     public function recalculateTotals(): void
     {
-        $itemsTotal = $this->items()->sum('line_total');
+        $subtotal = number_format((float) $this->items()->sum('line_total'), 2, '.', '');
+        $discount = $this->coupon_id === null
+            ? '0.00'
+            : self::cappedDiscount((string) $this->coupon()->value('discount'), $subtotal);
 
         $this->forceFill([
-            'subtotal' => $itemsTotal,
-            'total' => $itemsTotal,
+            'subtotal' => $subtotal,
+            'discount' => $discount,
+            'total' => bcsub($subtotal, $discount, 2),
         ])->save();
+    }
+
+    /**
+     * A coupon discount can never exceed the amount it is applied to.
+     */
+    public static function cappedDiscount(string $discount, string $subtotal): string
+    {
+        return bccomp($discount, $subtotal, 2) === 1 ? bcadd($subtotal, '0', 2) : bcadd($discount, '0', 2);
     }
 }

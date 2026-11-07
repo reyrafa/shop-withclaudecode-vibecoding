@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Enums\OrderStatus;
 use App\Models\Coupon;
 use App\Models\Order;
 use App\Models\OrderItem;
@@ -51,6 +52,28 @@ class DatabaseSeeder extends Seeder
 
             $subtotal = $order->items()->sum('line_total');
             $order->update(['subtotal' => $subtotal, 'total' => $subtotal]);
+        }
+
+        $statuses = [
+            ...array_fill(0, 3, OrderStatus::Paid),
+            ...array_fill(0, 5, OrderStatus::Shipped),
+            OrderStatus::Delivered,
+            OrderStatus::Cancelled,
+        ];
+
+        foreach ($statuses as $status) {
+            $order = Order::factory()->for(User::factory())->create(['status' => $status]);
+
+            $products->random(2)->each(function (Product $product) use ($order): void {
+                OrderItem::factory()->for($order)->for($product)->create([
+                    'product_name' => $product->name,
+                    'unit_price' => $product->price,
+                    'quantity' => 1,
+                    'line_total' => $product->price,
+                ]);
+            });
+
+            $order->recalculateTotals();
         }
 
         $orders = Order::all();

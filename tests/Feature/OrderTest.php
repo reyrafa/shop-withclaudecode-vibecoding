@@ -2,6 +2,7 @@
 
 use App\Enums\OrderStatus;
 use App\Models\Category;
+use App\Models\Coupon;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Product;
@@ -60,3 +61,21 @@ test('a product can only appear once per order', function () {
 
     OrderItem::factory()->for($order)->for($product)->create();
 })->throws(QueryException::class);
+
+test('recalculating totals applies the coupon discount capped at the subtotal', function () {
+    $coupon = Coupon::factory()->create(['discount' => '15.00']);
+    $order = Order::factory()->for($coupon)->create();
+    OrderItem::factory()->for($order)->create(['line_total' => '100.00']);
+
+    $order->recalculateTotals();
+
+    expect($order->fresh()->subtotal)->toBe('100.00')
+        ->and($order->fresh()->discount)->toBe('15.00')
+        ->and($order->fresh()->total)->toBe('85.00');
+
+    $coupon->update(['discount' => '500.00']);
+    $order->recalculateTotals();
+
+    expect($order->fresh()->discount)->toBe('100.00')
+        ->and($order->fresh()->total)->toBe('0.00');
+});

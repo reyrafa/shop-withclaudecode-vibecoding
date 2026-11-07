@@ -23,6 +23,9 @@ class OrdersTable
                     ->searchable(),
                 TextColumn::make('status')
                     ->badge(),
+                TextColumn::make('discount')
+                    ->money('PHP')
+                    ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('total')
                     ->money('PHP')
                     ->sortable(),

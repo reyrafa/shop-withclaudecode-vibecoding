@@ -44,10 +44,9 @@ new #[Title('Add to cart')] class extends Component {
 
         session(['cart' => $cart]);
 
-        $this->product = $product->load('category');
-        $this->quantity = 1;
-
         Flux::toast(variant: 'success', text: __('Added to cart.'));
+
+        $this->redirectRoute('cart', navigate: true);
     }
 
     #[Computed]

@@ -24,6 +24,7 @@ class OrderFactory extends Factory
             'order_number' => 'ORD-'.fake()->unique()->numerify('########'),
             'status' => OrderStatus::Pending,
             'subtotal' => 0,
+            'discount' => 0,
             'total' => 0,
             'shipping_name' => fake()->name(),
             'shipping_address' => fake()->address(),
