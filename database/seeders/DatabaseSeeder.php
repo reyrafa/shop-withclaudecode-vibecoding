@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Models\Coupon;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Product;
@@ -26,6 +27,8 @@ class DatabaseSeeder extends Seeder
         User::factory(5)->create();
 
         $this->call(ProductSeeder::class);
+
+        Coupon::factory(20)->create();
 
         $customer = User::factory()->create();
         $products = Product::all();
