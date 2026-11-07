@@ -17,6 +17,25 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | SEO Defaults
+    |--------------------------------------------------------------------------
+    |
+    | Default values for the landing page's title, meta description and social
+    | sharing tags. The image may be a path inside /public or an absolute URL.
+    |
+    */
+
+    'seo' => [
+        'title' => env('SEO_TITLE', env('APP_NAME', 'Laravel').' – Shop the Latest Products Online'),
+        'description' => env('SEO_DESCRIPTION', 'Discover the newest arrivals at our online shop. Quality products, great prices and a simple checkout. Create a free account and start shopping today.'),
+        'image' => env('SEO_IMAGE', 'apple-touch-icon.png'),
+        'twitter_site' => env('SEO_TWITTER_SITE'),
+        'currency' => env('SEO_CURRENCY', 'PHP'),
+        'currency_symbol' => env('SEO_CURRENCY_SYMBOL', '₱'),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Application Environment
     |--------------------------------------------------------------------------
     |

@@ -21,6 +21,8 @@ class DatabaseSeeder extends Seeder
     {
         Category::factory(5)->has(Product::factory(5))->create();
 
+        $this->call(ProductSeeder::class);
+
         $customer = User::factory()->create();
         $products = Product::all();
 

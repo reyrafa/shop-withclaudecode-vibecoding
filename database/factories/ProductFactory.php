@@ -20,10 +20,27 @@ class ProductFactory extends Factory
     {
         return [
             'category_id' => Category::factory(),
-            'name' => fake()->word(),
+            'name' => fake()->words(rand(2, 3), true),
             'description' => fake()->sentence(),
-            'price' => fake()->randomFloat(2, 1, 100),
-            'stock' => fake()->numberBetween(0, 100),
+            'price' => fake()->randomFloat(2, 1, 500),
+            'stock' => fake()->numberBetween(10, 100),
+            'image' => null,
+            'is_available' => true,
         ];
+    }
+
+    public function lowStock(): static
+    {
+        return $this->state(fn (): array => ['stock' => fake()->numberBetween(1, Product::LOW_STOCK_THRESHOLD)]);
+    }
+
+    public function outOfStock(): static
+    {
+        return $this->state(fn (): array => ['stock' => 0]);
+    }
+
+    public function unavailable(): static
+    {
+        return $this->state(fn (): array => ['is_available' => false]);
     }
 }
