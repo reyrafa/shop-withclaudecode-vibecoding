@@ -10,7 +10,7 @@ class ProductForm
     {
         return $schema
             ->components([
-                //
+                
             ]);
     }
 }

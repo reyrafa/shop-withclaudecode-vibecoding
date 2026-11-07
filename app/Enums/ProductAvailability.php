@@ -19,6 +19,14 @@ enum ProductAvailability: string
         return [self::Available, self::LowStock, self::OutOfStock];
     }
 
+    /**
+     * Only available and low stock products can be added to a cart.
+     */
+    public function isPurchasable(): bool
+    {
+        return in_array($this, [self::Available, self::LowStock], true);
+    }
+
     public function label(): string
     {
         return match ($this) {
