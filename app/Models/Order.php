@@ -57,4 +57,17 @@ class Order extends Model
     {
         return $this->hasMany(OrderItem::class);
     }
+
+    /**
+     * Recalculate the subtotal and total from the order's line items.
+     */
+    public function recalculateTotals(): void
+    {
+        $itemsTotal = $this->items()->sum('line_total');
+
+        $this->forceFill([
+            'subtotal' => $itemsTotal,
+            'total' => $itemsTotal,
+        ])->save();
+    }
 }
