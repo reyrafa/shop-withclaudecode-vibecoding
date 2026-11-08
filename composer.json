@@ -7,6 +7,8 @@
     "license": "MIT",
     "require": {
         "php": "^8.3",
+        "bezhansalleh/filament-shield": "*",
+        "emuniq/filament-browser-notifications": "^1.2",
         "filament/filament": "^5.11",
         "laravel/chisel": "^0.1.0",
         "laravel/fortify": "^1.37.2",
