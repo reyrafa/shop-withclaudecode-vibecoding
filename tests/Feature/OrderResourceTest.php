@@ -4,8 +4,10 @@ use App\Enums\OrderStatus;
 use App\Filament\Resources\Orders\Pages\CreateOrder;
 use App\Filament\Resources\Orders\Pages\EditOrder;
 use App\Filament\Resources\Orders\Pages\ListOrders;
+use App\Filament\Resources\Orders\Pages\ViewOrder;
 use App\Filament\Resources\Orders\RelationManagers\StatusHistoriesRelationManager;
 use App\Filament\Resources\Orders\Widgets\OrderStatusStats;
+use App\Models\Coupon;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\OrderStatusHistory;
@@ -208,4 +210,121 @@ test('an order created from the admin panel gets its initial history row', funct
 
     expect($history->from_status)->toBeNull()
         ->and($history->to_status)->toBe(OrderStatus::Paid);
+});
+
+test('the view page shows the customer, items, coupon, totals and status history', function () {
+    $customer = User::factory()->create(['name' => 'Carla Customer', 'email' => 'carla@example.test']);
+    $coupon = Coupon::factory()->create(['code' => 'SAVE30', 'discount' => '30.00']);
+    $order = Order::factory()->for($customer)->create([
+        'coupon_id' => $coupon->id,
+        'status' => OrderStatus::Paid,
+        'shipping_name' => 'Juan Dela Cruz',
+        'shipping_address' => '123 Rizal Street',
+    ]);
+    OrderItem::factory()->for($order)->create([
+        'product_name' => 'Blue Widget',
+        'unit_price' => '100.00',
+        'quantity' => 2,
+        'line_total' => '200.00',
+    ]);
+    $order->recalculateTotals();
+    OrderStatusHistory::factory()->for($order)->from(OrderStatus::Pending)->to(OrderStatus::Paid)->create();
+
+    Livewire::test(ViewOrder::class, ['record' => $order->getRouteKey()])
+        ->assertSuccessful()
+        ->assertSee('Carla Customer')
+        ->assertSee('carla@example.test')
+        ->assertSee('Juan Dela Cruz')
+        ->assertSee('123 Rizal Street')
+        ->assertSee('Blue Widget')
+        ->assertSee('SAVE30')
+        ->assertSee('₱200.00')
+        ->assertSee('₱30.00')
+        ->assertSee('₱170.00')
+        ->assertSee('Paid');
+
+    Livewire::test(StatusHistoriesRelationManager::class, [
+        'ownerRecord' => $order,
+        'pageClass' => ViewOrder::class,
+    ])->assertSee('Paid');
+});
+
+test('the orders table status filter accepts several statuses', function () {
+    $paid = Order::factory()->create(['status' => OrderStatus::Paid]);
+    $shipped = Order::factory()->create(['status' => OrderStatus::Shipped]);
+    $pending = Order::factory()->create(['status' => OrderStatus::Pending]);
+
+    Livewire::test(ListOrders::class)
+        ->filterTable('status', [OrderStatus::Paid->value, OrderStatus::Shipped->value])
+        ->assertCanSeeTableRecords([$paid, $shipped])
+        ->assertCanNotSeeTableRecords([$pending]);
+});
+
+test('the orders table can be filtered by a placed date range', function () {
+    $old = Order::factory()->create(['placed_at' => now()->subDays(30)]);
+    $recent = Order::factory()->create(['placed_at' => now()->subDays(2)]);
+    $future = Order::factory()->create(['placed_at' => now()->addDays(10)]);
+
+    Livewire::test(ListOrders::class)
+        ->filterTable('placed_at', [
+            'from' => now()->subDays(5)->toDateString(),
+            'until' => now()->toDateString(),
+        ])
+        ->assertCanSeeTableRecords([$recent])
+        ->assertCanNotSeeTableRecords([$old, $future]);
+});
+
+test('the apply and remove coupon actions work on a pending order', function () {
+    $order = Order::factory()->create(['status' => OrderStatus::Pending]);
+    OrderItem::factory()->for($order)->create(['unit_price' => '100.00', 'quantity' => 1, 'line_total' => '100.00']);
+    $order->recalculateTotals();
+    $coupon = Coupon::factory()->create(['discount' => '30.00']);
+
+    Livewire::test(ViewOrder::class, ['record' => $order->getRouteKey()])
+        ->assertActionVisible('applyCoupon')
+        ->assertActionHidden('removeCoupon')
+        ->callAction('applyCoupon', ['coupon_id' => $coupon->id])
+        ->assertNotified();
+
+    expect($order->fresh()->coupon_id)->toBe($coupon->id)
+        ->and($order->fresh()->total)->toBe('70.00');
+
+    Livewire::test(ViewOrder::class, ['record' => $order->getRouteKey()])
+        ->callAction('removeCoupon')
+        ->assertNotified();
+
+    expect($order->fresh()->coupon_id)->toBeNull()
+        ->and($order->fresh()->total)->toBe('100.00');
+});
+
+test('the coupon actions are hidden when the order is not pending', function () {
+    $order = Order::factory()->create(['status' => OrderStatus::Paid]);
+
+    Livewire::test(ViewOrder::class, ['record' => $order->getRouteKey()])
+        ->assertActionHidden('applyCoupon')
+        ->assertActionHidden('removeCoupon');
+});
+
+test('marking an order as paid without enough stock shows a notification and keeps it pending', function () {
+    $product = Product::factory()->create(['stock' => 1]);
+    $order = Order::factory()->create(['status' => OrderStatus::Pending]);
+    OrderItem::factory()->for($order)->for($product)->create(['quantity' => 3]);
+
+    Livewire::test(EditOrder::class, ['record' => $order->getRouteKey()])
+        ->callAction('markAsPaid')
+        ->assertNotified();
+
+    expect($order->fresh()->status)->toBe(OrderStatus::Pending)
+        ->and($product->fresh()->stock)->toBe(1);
+});
+
+test('items are editable on a pending order and read-only otherwise', function () {
+    $pending = Order::factory()->create(['status' => OrderStatus::Pending]);
+    $paid = Order::factory()->create(['status' => OrderStatus::Paid]);
+
+    Livewire::test(EditOrder::class, ['record' => $pending->getRouteKey()])
+        ->assertFormFieldIsEnabled('items');
+
+    Livewire::test(EditOrder::class, ['record' => $paid->getRouteKey()])
+        ->assertFormFieldIsDisabled('items');
 });

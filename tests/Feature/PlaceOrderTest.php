@@ -30,12 +30,13 @@ test('it places a pending order with item snapshots and totals', function () {
         ->and($order->total)->toBe('618.50');
 });
 
-test('it decrements the stock of the ordered products', function () {
+test('it does not change the stock of the ordered products', function () {
     $product = Product::factory()->create(['stock' => 10]);
 
-    placeOrderFor(User::factory()->create(), [$product->id => 3]);
+    $order = placeOrderFor(User::factory()->create(), [$product->id => 3]);
 
-    expect($product->fresh()->stock)->toBe(7);
+    expect($product->fresh()->stock)->toBe(10)
+        ->and($order->fresh()->stock_deducted_at)->toBeNull();
 });
 
 test('it applies a coupon discount to the total', function () {
