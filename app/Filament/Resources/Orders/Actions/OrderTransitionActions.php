@@ -4,7 +4,9 @@ namespace App\Filament\Resources\Orders\Actions;
 
 use App\Enums\OrderStatus;
 use App\Models\Order;
+use DomainException;
 use Filament\Actions\Action;
+use Filament\Notifications\Notification;
 use Filament\Support\Icons\Heroicon;
 use Livewire\Component;
 
@@ -34,7 +36,20 @@ class OrderTransitionActions
             ->requiresConfirmation()
             ->visible(fn (Order $record): bool => $record->status->canMoveTo($target))
             ->action(function (Order $record, Component $livewire, Action $action) use ($target): void {
-                $record->moveTo($target);
+                try {
+                    $record->moveTo($target);
+                } catch (DomainException $exception) {
+                    Notification::make()
+                        ->danger()
+                        ->title('Order could not be updated')
+                        ->body($exception->getMessage())
+                        ->send();
+
+                    $action->halt();
+
+                    return;
+                }
+
                 $action->success();
 
                 if (method_exists($livewire, 'refreshFormData')) {
