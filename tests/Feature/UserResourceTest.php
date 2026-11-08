@@ -82,3 +82,14 @@ it('forbids users without permissions', function () {
 
     Livewire::test(ListUsers::class)->assertForbidden();
 });
+
+it('only lets super admins impersonate customers', function () {
+    $customer = User::factory()->create();
+    $role = Role::create(['name' => 'catalog_manager', 'guard_name' => 'web']);
+    $staff = User::factory()->create()->assignRole($role);
+
+    expect($this->admin->canImpersonate())->toBeTrue()
+        ->and($staff->canImpersonate())->toBeFalse()
+        ->and($customer->canBeImpersonated())->toBeTrue()
+        ->and($staff->canBeImpersonated())->toBeFalse();
+});

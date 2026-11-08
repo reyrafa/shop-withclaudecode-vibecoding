@@ -10,6 +10,7 @@ use Filament\Actions\ViewAction;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
+use STS\FilamentImpersonate\Actions\Impersonate;
 
 class UsersTable
 {
@@ -45,6 +46,8 @@ class UsersTable
             ->recordActions([
                 ViewAction::make(),
                 EditAction::make(),
+                Impersonate::make()
+                    ->redirectTo(route('dashboard')),
                 DeleteAction::make()
                     ->hidden(fn ($record): bool => $record->is(auth()->user())),
             ])
