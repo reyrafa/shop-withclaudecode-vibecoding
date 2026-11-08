@@ -31,4 +31,12 @@ class OrderFactory extends Factory
             'placed_at' => now(),
         ];
     }
+
+    /**
+     * Indicate that the order's stock has already been taken.
+     */
+    public function stockDeducted(): static
+    {
+        return $this->state(fn (): array => ['stock_deducted_at' => now()]);
+    }
 }

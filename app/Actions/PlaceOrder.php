@@ -81,8 +81,6 @@ class PlaceOrder
                     'quantity' => $quantity,
                     'line_total' => bcmul((string) $product->price, (string) $quantity, 2),
                 ]);
-
-                $product->decrement('stock', $quantity);
             }
 
             $order->recalculateTotals();
