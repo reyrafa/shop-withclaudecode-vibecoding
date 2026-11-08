@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\OrderStatus;
+use App\Events\OrderStatusChanged;
 use DomainException;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -93,7 +94,11 @@ class Order extends Model
             throw new DomainException("An order cannot move from {$this->status->value} to {$next->value}.");
         }
 
+        $previous = $this->status;
+
         $this->update(['status' => $next]);
+
+        OrderStatusChanged::dispatch($this, $previous);
     }
 
     /**
