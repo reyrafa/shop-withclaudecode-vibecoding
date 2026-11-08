@@ -50,7 +50,7 @@ class OrderForm
                     ->relationship()
                     ->columns(3)
                     ->columnSpanFull()
-                    ->disabled(fn (?Order $record): bool => $record !== null && $record->status !== OrderStatus::Pending)
+                    ->disabled(fn (string $operation, ?Order $record): bool => $operation !== 'create' && $record?->status !== OrderStatus::Pending)
                     ->defaultItems(1)
                     ->minItems(1)
                     ->schema([
