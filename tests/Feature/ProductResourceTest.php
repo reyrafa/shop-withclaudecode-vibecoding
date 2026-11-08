@@ -29,7 +29,7 @@ test('a product can be created from the admin panel', function () {
             'price' => 19.99,
             'stock' => 7,
             'description' => 'Made in admin',
-            'image' => UploadedFile::fake()->image('widget.jpg'),
+            'images' => [UploadedFile::fake()->image('widget.jpg')],
             'is_available' => true,
         ])
         ->call('create')
@@ -39,9 +39,7 @@ test('a product can be created from the admin panel', function () {
 
     expect($product->category_id)->toBe($category->id)
         ->and($product->stock)->toBe(7)
-        ->and($product->image)->toStartWith('products/');
-
-    Storage::disk('public')->assertExists($product->image);
+        ->and($product->getMedia('products'))->toHaveCount(1);
 });
 
 test('a product can be updated from the admin panel', function () {
@@ -118,4 +116,31 @@ test('the new product button on a category links to the create page with that ca
         TestAction::make('create')->table(),
         ProductResource::getUrl('create', ['category_id' => $category->id]),
     );
+});
+
+test('product images must be jpeg or png and under 5mb', function () {
+    $category = Category::factory()->create();
+
+    $attributes = fn (array $images): array => [
+        'category_id' => $category->id,
+        'name' => 'Image Rules',
+        'price' => 5,
+        'stock' => 1,
+        'images' => $images,
+    ];
+
+    Livewire::test(CreateProduct::class)
+        ->fillForm($attributes([UploadedFile::fake()->image('anim.gif')]))
+        ->call('create')
+        ->assertHasFormErrors(['images']);
+
+    Livewire::test(CreateProduct::class)
+        ->fillForm($attributes([UploadedFile::fake()->image('big.jpg')->size(5121)]))
+        ->call('create')
+        ->assertHasFormErrors(['images']);
+
+    Livewire::test(CreateProduct::class)
+        ->fillForm($attributes([UploadedFile::fake()->image('ok.png')->size(5000)]))
+        ->call('create')
+        ->assertHasNoFormErrors();
 });

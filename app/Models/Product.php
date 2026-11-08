@@ -12,16 +12,36 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\Storage;
+use Spatie\Image\Enums\Fit;
+use Spatie\MediaLibrary\HasMedia;
+use Spatie\MediaLibrary\InteractsWithMedia;
+use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
 #[Fillable(['category_id', 'supplier_id', 'name', 'description', 'price', 'stock', 'image', 'is_available'])]
-class Product extends Model
+class Product extends Model implements HasMedia
 {
     use HasFactory;
+    use InteractsWithMedia;
 
     /**
      * Stock at or below this quantity (but above zero) counts as low stock.
      */
     public const LOW_STOCK_THRESHOLD = 5;
+
+    public function registerMediaCollections(): void
+    {
+        $this->addMediaCollection('products')
+            ->useDisk('public')
+            ->acceptsMimeTypes(['image/jpeg', 'image/png']);
+    }
+
+    public function registerMediaConversions(?Media $media = null): void
+    {
+        $this->addMediaConversion('thumb')
+            ->fit(Fit::Crop, 150, 150)
+            ->performOnCollections('products')
+            ->nonQueued();
+    }
 
     /**
      * @return array<string, string>
@@ -87,7 +107,7 @@ class Product extends Model
      */
     protected function imageUrl(): Attribute
     {
-        return Attribute::get(fn (): ?string => $this->image ? Storage::disk('public')->url($this->image) : null);
+        return Attribute::get(fn (): ?string => $this->getFirstMediaUrl('products') ?: ($this->image ? Storage::disk('public')->url($this->image) : null));
     }
 
     /**

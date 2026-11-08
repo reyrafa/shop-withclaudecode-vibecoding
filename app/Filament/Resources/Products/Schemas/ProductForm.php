@@ -4,8 +4,8 @@ namespace App\Filament\Resources\Products\Schemas;
 
 use App\Models\Category;
 use App\Models\Supplier;
-use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Select;
+use Filament\Forms\Components\SpatieMediaLibraryFileUpload;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
@@ -66,11 +66,15 @@ class ProductForm
                 Textarea::make('description')
                     ->maxLength(2000)
                     ->columnSpanFull(),
-                FileUpload::make('image')
+                SpatieMediaLibraryFileUpload::make('images')
+                    ->collection('products')
+                    ->visibility('public')
+                    ->conversion('thumb')
+                    ->multiple()
+                    ->reorderable()
                     ->image()
-                    ->disk('public')
-                    ->directory('products')
-                    ->maxSize(2048)
+                    ->acceptedFileTypes(['image/jpeg', 'image/png'])
+                    ->maxSize(5120)
                     ->columnSpanFull(),
                 Toggle::make('is_available')
                     ->default(true),

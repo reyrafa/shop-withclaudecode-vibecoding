@@ -8,6 +8,7 @@ use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Actions\ViewAction;
+use Filament\Tables\Columns\SpatieMediaLibraryImageColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\SelectFilter;
@@ -21,6 +22,10 @@ class ProductsTable
     {
         return $table
             ->columns([
+                SpatieMediaLibraryImageColumn::make('thumbnail')
+                    ->collection('products')
+                    ->conversion('thumb')
+                    ->limit(1),
                 TextColumn::make('name')->searchable(),
                 TextColumn::make('price')->formatStateUsing(fn ($state) => '₱'.number_format($state, 2))->sortable(),
                 TextColumn::make('stock')->sortable()->color(fn ($state) => $state > 0 ? 'success' : 'danger'),
