@@ -36,7 +36,8 @@ class OrderForm
                 Select::make('status')
                     ->options(OrderStatus::class)
                     ->default(OrderStatus::Pending)
-                    ->required(),
+                    ->disabled()
+                    ->dehydrated(fn (string $operation): bool => $operation === 'create'),
                 TextInput::make('shipping_name')
                     ->required()
                     ->maxLength(255),

@@ -20,6 +20,26 @@ enum OrderStatus: string implements HasColor, HasLabel
     }
 
     /**
+     * The statuses an order in this status may move to.
+     *
+     * @return array<int, self>
+     */
+    public function allowedNext(): array
+    {
+        return match ($this) {
+            self::Pending => [self::Paid, self::Cancelled],
+            self::Paid => [self::Shipped, self::Cancelled],
+            self::Shipped => [self::Delivered],
+            self::Delivered, self::Cancelled => [],
+        };
+    }
+
+    public function canMoveTo(self $next): bool
+    {
+        return in_array($next, $this->allowedNext(), true);
+    }
+
+    /**
      * @return string|array<int, string>|null
      */
     public function getColor(): string|array|null

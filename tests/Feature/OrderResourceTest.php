@@ -9,6 +9,7 @@ use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Product;
 use App\Models\User;
+use Filament\Actions\Testing\TestAction;
 use Filament\Facades\Filament;
 use Livewire\Livewire;
 
@@ -121,4 +122,47 @@ test('the orders list shows a stat for every order status', function () {
         'Delivered' => 0,
         'Cancelled' => 1,
     ]);
+});
+
+test('a transition action moves the order after confirmation', function () {
+    $order = Order::factory()->create(['status' => OrderStatus::Pending]);
+
+    Livewire::test(EditOrder::class, ['record' => $order->getRouteKey()])
+        ->assertActionVisible('markAsPaid')
+        ->assertActionHidden('markAsDelivered')
+        ->callAction('markAsPaid')
+        ->assertNotified();
+
+    expect($order->fresh()->status)->toBe(OrderStatus::Paid);
+});
+
+test('transition actions are only shown for moves the status allows', function () {
+    $order = Order::factory()->create(['status' => OrderStatus::Shipped]);
+
+    Livewire::test(EditOrder::class, ['record' => $order->getRouteKey()])
+        ->assertActionVisible('markAsDelivered')
+        ->assertActionHidden('markAsPaid')
+        ->assertActionHidden('ship')
+        ->assertActionHidden('cancel');
+});
+
+test('the status cannot be changed through the edit form', function () {
+    $order = Order::factory()->create(['status' => OrderStatus::Pending]);
+
+    Livewire::test(EditOrder::class, ['record' => $order->getRouteKey()])
+        ->fillForm(['status' => OrderStatus::Delivered])
+        ->call('save');
+
+    expect($order->fresh()->status)->toBe(OrderStatus::Pending);
+});
+
+test('the orders table offers transition actions per row', function () {
+    $order = Order::factory()->create(['status' => OrderStatus::Paid]);
+
+    Livewire::test(ListOrders::class)
+        ->assertActionVisible(TestAction::make('ship')->table($order))
+        ->assertActionHidden(TestAction::make('markAsPaid')->table($order))
+        ->callAction(TestAction::make('cancel')->table($order));
+
+    expect($order->fresh()->status)->toBe(OrderStatus::Cancelled);
 });

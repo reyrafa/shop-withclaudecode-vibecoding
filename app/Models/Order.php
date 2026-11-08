@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\OrderStatus;
+use DomainException;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -79,6 +80,20 @@ class Order extends Model
     public function items(): HasMany
     {
         return $this->hasMany(OrderItem::class);
+    }
+
+    /**
+     * Move the order to a new status, refusing transitions its current status does not allow.
+     *
+     * @throws DomainException
+     */
+    public function moveTo(OrderStatus $next): void
+    {
+        if (! $this->status->canMoveTo($next)) {
+            throw new DomainException("An order cannot move from {$this->status->value} to {$next->value}.");
+        }
+
+        $this->update(['status' => $next]);
     }
 
     /**

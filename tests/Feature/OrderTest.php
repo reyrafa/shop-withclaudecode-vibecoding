@@ -79,3 +79,18 @@ test('recalculating totals applies the coupon discount capped at the subtotal', 
     expect($order->fresh()->discount)->toBe('100.00')
         ->and($order->fresh()->total)->toBe('0.00');
 });
+
+test('an order can move to a status allowed by its current one', function () {
+    $order = Order::factory()->create(['status' => OrderStatus::Pending]);
+
+    $order->moveTo(OrderStatus::Paid);
+
+    expect($order->fresh()->status)->toBe(OrderStatus::Paid);
+});
+
+test('an order refuses a move its current status does not allow', function () {
+    $order = Order::factory()->create(['status' => OrderStatus::Pending]);
+
+    expect(fn () => $order->moveTo(OrderStatus::Delivered))->toThrow(DomainException::class)
+        ->and($order->fresh()->status)->toBe(OrderStatus::Pending);
+});
