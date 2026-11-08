@@ -4,9 +4,11 @@ use App\Enums\OrderStatus;
 use App\Filament\Resources\Orders\Pages\CreateOrder;
 use App\Filament\Resources\Orders\Pages\EditOrder;
 use App\Filament\Resources\Orders\Pages\ListOrders;
+use App\Filament\Resources\Orders\RelationManagers\StatusHistoriesRelationManager;
 use App\Filament\Resources\Orders\Widgets\OrderStatusStats;
 use App\Models\Order;
 use App\Models\OrderItem;
+use App\Models\OrderStatusHistory;
 use App\Models\Product;
 use App\Models\User;
 use Filament\Actions\Testing\TestAction;
@@ -165,4 +167,45 @@ test('the orders table offers transition actions per row', function () {
         ->callAction(TestAction::make('cancel')->table($order));
 
     expect($order->fresh()->status)->toBe(OrderStatus::Cancelled);
+});
+
+test('the status history relation manager lists the recorded changes', function () {
+    $order = Order::factory()->create(['status' => OrderStatus::Paid]);
+    $actor = User::factory()->create(['name' => 'Alice Admin']);
+    $initial = OrderStatusHistory::factory()->for($order)->to(OrderStatus::Pending)->create(['created_at' => now()->subDay()]);
+    $change = OrderStatusHistory::factory()->for($order)->from(OrderStatus::Pending)->to(OrderStatus::Paid)->by($actor)->create();
+
+    Livewire::test(StatusHistoriesRelationManager::class, [
+        'ownerRecord' => $order,
+        'pageClass' => EditOrder::class,
+    ])
+        ->assertCanSeeTableRecords([$initial, $change])
+        ->assertSee('New order')
+        ->assertSee('System')
+        ->assertSee('Alice Admin')
+        ->assertSee('Pending')
+        ->assertSee('Paid');
+});
+
+test('an order created from the admin panel gets its initial history row', function () {
+    $customer = User::factory()->create();
+    $product = Product::factory()->create();
+
+    Livewire::test(CreateOrder::class)
+        ->fillForm([
+            'user_id' => $customer->id,
+            'status' => OrderStatus::Paid,
+            'shipping_name' => 'Juan Dela Cruz',
+            'shipping_address' => '123 Rizal Street',
+            'items' => [
+                ['product_id' => $product->id, 'quantity' => 1, 'unit_price' => 10],
+            ],
+        ])
+        ->call('create')
+        ->assertHasNoFormErrors();
+
+    $history = Order::firstOrFail()->statusHistories()->sole();
+
+    expect($history->from_status)->toBeNull()
+        ->and($history->to_status)->toBe(OrderStatus::Paid);
 });

@@ -26,6 +26,9 @@ class CreateOrder extends CreateRecord
 
     protected function afterCreate(): void
     {
-        $this->getRecord()->recalculateTotals();
+        $order = $this->getRecord();
+
+        $order->recalculateTotals();
+        $order->recordStatusChange(null, $order->status);
     }
 }

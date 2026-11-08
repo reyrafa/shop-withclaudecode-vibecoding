@@ -67,6 +67,16 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
     }
 
     /**
+     * Get the order status changes made by the user.
+     *
+     * @return HasMany<OrderStatusHistory, User>
+     */
+    public function orderStatusChanges(): HasMany
+    {
+        return $this->hasMany(OrderStatusHistory::class);
+    }
+
+    /**
      * Customers are users without roles; only role holders may enter the admin panel.
      */
     public function canAccessPanel(Panel $panel): bool

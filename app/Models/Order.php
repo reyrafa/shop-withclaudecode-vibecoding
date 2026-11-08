@@ -10,6 +10,8 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 
 #[Fillable([
     'user_id',
@@ -96,9 +98,34 @@ class Order extends Model
 
         $previous = $this->status;
 
-        $this->update(['status' => $next]);
+        DB::transaction(function () use ($previous, $next): void {
+            $this->update(['status' => $next]);
+            $this->recordStatusChange($previous, $next);
+        });
 
         OrderStatusChanged::dispatch($this, $previous);
+    }
+
+    /**
+     * Record a status change in the order's history, attributed to the authenticated user if any.
+     */
+    public function recordStatusChange(?OrderStatus $from, OrderStatus $to): OrderStatusHistory
+    {
+        return $this->statusHistories()->create([
+            'user_id' => Auth::id(),
+            'from_status' => $from,
+            'to_status' => $to,
+        ]);
+    }
+
+    /**
+     * Get the status history of the order, newest first.
+     *
+     * @return HasMany<OrderStatusHistory, Order>
+     */
+    public function statusHistories(): HasMany
+    {
+        return $this->hasMany(OrderStatusHistory::class)->latest('created_at')->latest('id');
     }
 
     /**

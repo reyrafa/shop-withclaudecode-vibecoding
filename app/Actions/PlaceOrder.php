@@ -69,6 +69,8 @@ class PlaceOrder
                 'placed_at' => now(),
             ]);
 
+            $order->recordStatusChange(null, OrderStatus::Pending);
+
             foreach ($lines as $productId => $quantity) {
                 $product = $products->get((int) $productId);
 

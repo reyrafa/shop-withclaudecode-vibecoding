@@ -58,6 +58,7 @@ class DatabaseSeeder extends Seeder
 
             $subtotal = $order->items()->sum('line_total');
             $order->update(['subtotal' => $subtotal, 'total' => $subtotal]);
+            $order->recordStatusChange(null, $order->status);
         }
 
         $statuses = [
@@ -80,6 +81,7 @@ class DatabaseSeeder extends Seeder
             });
 
             $order->recalculateTotals();
+            $order->recordStatusChange(null, $status);
         }
 
         $orders = Order::all();
