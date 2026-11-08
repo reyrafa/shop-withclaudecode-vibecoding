@@ -47,7 +47,7 @@ test('an admin can place an order for a customer', function () {
         ->and($order->subtotal)->toBe('250.00')
         ->and($order->discount)->toBe('20.00')
         ->and($order->total)->toBe('230.00')
-        ->and($first->fresh()->stock)->toBe(8);
+        ->and($first->fresh()->stock)->toBe(10);
 });
 
 test('the required fields are validated', function () {

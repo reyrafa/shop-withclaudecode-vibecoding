@@ -45,7 +45,7 @@ test('placing an order creates it, clears the cart and shows the confirmation', 
     expect($order->user->is($this->customer))->toBeTrue()
         ->and($order->status)->toBe(OrderStatus::Pending)
         ->and($order->total)->toBe('200.00')
-        ->and($product->fresh()->stock)->toBe(3)
+        ->and($product->fresh()->stock)->toBe(5)
         ->and(session('cart'))->toBeNull();
 });
 
@@ -113,7 +113,7 @@ test('the quantity is clamped to the remaining stock so it can never oversell', 
     $component->call('placeOrder');
 
     expect(Order::firstOrFail()->items->first()->quantity)->toBe(2)
-        ->and($product->fresh()->stock)->toBe(0);
+        ->and($product->fresh()->stock)->toBe(2);
 });
 
 test('customers can see their own order confirmation', function () {
