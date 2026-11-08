@@ -69,7 +69,10 @@ class DatabaseSeeder extends Seeder
         ];
 
         foreach ($statuses as $status) {
-            $order = Order::factory()->for(User::factory())->create(['status' => $status]);
+            $order = Order::factory()
+                ->for(User::factory())
+                ->when($status !== OrderStatus::Cancelled, fn ($factory) => $factory->stockDeducted())
+                ->create(['status' => $status]);
 
             $products->random(2)->each(function (Product $product) use ($order): void {
                 OrderItem::factory()->for($order)->for($product)->create([
