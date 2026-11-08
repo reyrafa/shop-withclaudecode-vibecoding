@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Orders\Schemas;
 
 use App\Enums\OrderStatus;
+use App\Models\Order;
 use App\Models\Product;
 use App\Models\User;
 use Filament\Forms\Components\Repeater;
@@ -49,6 +50,7 @@ class OrderForm
                     ->relationship()
                     ->columns(3)
                     ->columnSpanFull()
+                    ->disabled(fn (?Order $record): bool => $record !== null && $record->status !== OrderStatus::Pending)
                     ->defaultItems(1)
                     ->minItems(1)
                     ->schema([
