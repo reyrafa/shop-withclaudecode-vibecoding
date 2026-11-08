@@ -7,7 +7,6 @@ use App\Filament\Resources\Products\Pages\EditProduct;
 use App\Filament\Resources\Products\ProductResource;
 use App\Models\Category;
 use App\Models\Product;
-use App\Models\User;
 use Filament\Actions\Testing\TestAction;
 use Filament\Facades\Filament;
 use Illuminate\Http\UploadedFile;
@@ -16,7 +15,7 @@ use Livewire\Livewire;
 
 beforeEach(function () {
     Filament::setCurrentPanel('admin');
-    $this->actingAs(User::factory()->create());
+    $this->actingAs(superAdmin());
     Storage::fake('public');
 });
 

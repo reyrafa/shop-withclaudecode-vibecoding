@@ -1,5 +1,11 @@
 {
-    "permissions": {
-        "defaultMode": "default"
-    }
+  "permissions": {
+    "defaultMode": "default"
+  },
+  "enabledPlugins": {
+    "skill-creator@anthropic-plugin-directory": true,
+    "claude-dream-team@danniel-claude-plugins": true,
+    "claude-sdlc-team@danniel-claude-plugins": true,
+    "obsidian-vault-keeper@danniel-claude-plugins": true
+  }
 }

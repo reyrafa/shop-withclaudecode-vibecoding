@@ -4,13 +4,12 @@ use App\Filament\Resources\Shipments\Pages\CreateShipment;
 use App\Filament\Resources\Shipments\Pages\ListShipments;
 use App\Models\Order;
 use App\Models\Shipment;
-use App\Models\User;
 use Filament\Facades\Filament;
 use Livewire\Livewire;
 
 beforeEach(function () {
     Filament::setCurrentPanel('admin');
-    $this->actingAs(User::factory()->create());
+    $this->actingAs(superAdmin());
 });
 
 it('lists shipments and filters by order', function () {

@@ -6,11 +6,10 @@ use App\Filament\Resources\Suppliers\Pages\ViewSupplier;
 use App\Filament\Resources\Suppliers\RelationManagers\ProductsRelationManager;
 use App\Models\Product;
 use App\Models\Supplier;
-use App\Models\User;
 use Filament\Facades\Filament;
 
 beforeEach(function () {
-    $this->actingAs(User::factory()->create());
+    $this->actingAs(superAdmin());
     Filament::setCurrentPanel('admin');
 });
 

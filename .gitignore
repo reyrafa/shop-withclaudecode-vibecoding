@@ -35,9 +35,9 @@ yarn-error.log
 /.junie
 /.kiro
 /.pi
-/.mcp.json
+# /.mcp.json
 # /AGENTS.md
 # /CLAUDE.md
-/boost.json
+# /boost.json
 /opencode.json
 /opencode.jsonc

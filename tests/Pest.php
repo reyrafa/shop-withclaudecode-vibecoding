@@ -1,6 +1,9 @@
 <?php
 
+use App\Models\User;
+use BezhanSalleh\FilamentShield\Support\Utils;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
 /*
@@ -44,7 +47,14 @@ expect()->extend('toBeOne', function () {
 |
 */
 
-function something()
+/**
+ * Create a user holding Shield's super admin role.
+ */
+function superAdmin(): User
 {
-    // ..
+    $user = User::factory()->create();
+
+    $user->assignRole(Role::findOrCreate(Utils::getSuperAdminName(), 'web'));
+
+    return $user;
 }

@@ -10,8 +10,10 @@ use App\Models\Product;
 use App\Models\Shipment;
 use App\Models\Supplier;
 use App\Models\User;
+use BezhanSalleh\FilamentShield\Support\Utils;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
+use Spatie\Permission\Models\Role;
 
 class DatabaseSeeder extends Seeder
 {
@@ -22,10 +24,14 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        User::factory()->create([
+        $admin = User::factory()->create([
             'name' => 'Admin',
             'email' => 'admin@example.com',
         ]);
+
+        $admin->assignRole(
+            Role::findOrCreate(Utils::getSuperAdminName(), 'web'),
+        );
 
         User::factory(5)->create();
 

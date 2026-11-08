@@ -15,7 +15,7 @@ use Livewire\Livewire;
 
 beforeEach(function () {
     Filament::setCurrentPanel('admin');
-    $this->actingAs(User::factory()->create());
+    $this->actingAs(superAdmin());
 });
 
 test('an order can be created with items from the admin panel', function () {
